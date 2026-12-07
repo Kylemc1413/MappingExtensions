@@ -7,6 +7,7 @@ using HarmonyLib;
 namespace MappingExtensions.HarmonyPatches
 {
     [HarmonyPatch(typeof(BeatmapDataLoaderVersion2_6_0AndEarlier.BeatmapDataLoader.ObstacleConverter), nameof(BeatmapDataLoaderVersion2_6_0AndEarlier.BeatmapDataLoader.ObstacleConverter.GetHeightForObstacleType))]
+    [HarmonyPatchCategory(Plugin.InlinablePatches)]
     internal static class BeatmapDataLoaderObstacleConverterGetHeightForObstacleTypePatch
     {
         private enum Mode
@@ -42,6 +43,7 @@ namespace MappingExtensions.HarmonyPatches
     }
 
     [HarmonyPatch(typeof(BeatmapDataLoaderVersion2_6_0AndEarlier.BeatmapDataLoader.ObstacleConverter), nameof(BeatmapDataLoaderVersion2_6_0AndEarlier.BeatmapDataLoader.ObstacleConverter.GetLayerForObstacleType))]
+    [HarmonyPatchCategory(Plugin.InlinablePatches)]
     internal static class BeatmapDataLoaderObstacleConverterGetLayerForObstacleTypePatch
     {
         private enum Mode

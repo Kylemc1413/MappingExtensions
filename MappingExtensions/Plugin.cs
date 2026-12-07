@@ -13,6 +13,9 @@ namespace MappingExtensions
         private readonly PluginMetadata _metadata;
         private readonly Harmony _harmony;
 
+        // Mono inlines tiny methods, and patching compiles methods: patch tiny ones first so none is inlined unpatched.
+        internal const string InlinablePatches = "Inlinable";
+
         internal static Logger Log { get; private set; } = null!;
         internal static bool active;
 
@@ -31,7 +34,8 @@ namespace MappingExtensions
             SongCore.Collections.RegisterCapability("Mapping Extensions-Precision Placement");
             SongCore.Collections.RegisterCapability("Mapping Extensions-Extra Note Angles");
             SongCore.Collections.RegisterCapability("Mapping Extensions-More Lanes");
-            _harmony.PatchAll(_metadata.Assembly);
+            _harmony.PatchCategory(_metadata.Assembly, InlinablePatches);
+            _harmony.PatchAllUncategorized(_metadata.Assembly);
             SceneManager.activeSceneChanged += OnActiveSceneChanged;
         }
 

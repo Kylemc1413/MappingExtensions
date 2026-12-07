@@ -8,13 +8,13 @@ namespace MappingExtensions.HarmonyPatches
     {
         private static void Postfix(BeatmapObjectSpawnMovementData __instance, ref Vector3 __result, int noteLineIndex, NoteLineLayer noteLineLayer)
         {
-            if (!Plugin.active || !Precision.IsPrecise(noteLineIndex))
+            if (!Plugin.active || !(Precision.IsPrecise(noteLineIndex) || Precision.IsPrecise((int)noteLineLayer)))
             {
                 return;
             }
 
             var x = Precision.LaneX(Precision.Lane(noteLineIndex), __instance.noteLinesCount, __instance.noteLinesDistance);
-            __result = __instance._rightVec * x + new Vector3(0f, StaticBeatmapObjectSpawnMovementData.LineYPosForLineLayer(noteLineLayer), 0f);
+            __result = __instance._rightVec * x + new Vector3(0f, Precision.LayerY(Precision.Layer((int)noteLineLayer)), 0f);
         }
     }
 
@@ -23,13 +23,13 @@ namespace MappingExtensions.HarmonyPatches
     {
         private static void Postfix(BeatmapObjectSpawnMovementData __instance, ref Vector3 __result, int noteLineIndex, NoteLineLayer noteLineLayer)
         {
-            if (!Plugin.active || !Precision.IsPrecise(noteLineIndex))
+            if (!Plugin.active || !(Precision.IsPrecise(noteLineIndex) || Precision.IsPrecise((int)noteLineLayer)))
             {
                 return;
             }
 
             var x = Precision.LaneX(Precision.Lane(noteLineIndex), __instance.noteLinesCount, __instance.noteLinesDistance);
-            var y = StaticBeatmapObjectSpawnMovementData.LineYPosForLineLayer(noteLineLayer) + StaticBeatmapObjectSpawnMovementData.kObstacleVerticalOffset;
+            var y = Precision.LayerY(Precision.Layer((int)noteLineLayer)) + StaticBeatmapObjectSpawnMovementData.kObstacleVerticalOffset;
             __result = __instance._rightVec * x + new Vector3(0f, y, 0f);
         }
     }
@@ -54,6 +54,7 @@ namespace MappingExtensions.HarmonyPatches
 
     // The game places whole layers itself.
     [HarmonyPatch(typeof(StaticBeatmapObjectSpawnMovementData), nameof(StaticBeatmapObjectSpawnMovementData.LineYPosForLineLayer))]
+    [HarmonyPatchCategory(Plugin.InlinablePatches)]
     internal static class StaticBeatmapObjectSpawnMovementDataLineYPosForLineLayerPatch
     {
         private static void Postfix(ref float __result, NoteLineLayer lineLayer)
@@ -73,13 +74,13 @@ namespace MappingExtensions.HarmonyPatches
     {
         private static void Postfix(ref Vector2 __result, int noteLineIndex, int noteLinesCount, NoteLineLayer noteLineLayer)
         {
-            if (!Plugin.active || !Precision.IsPrecise(noteLineIndex))
+            if (!Plugin.active || !(Precision.IsPrecise(noteLineIndex) || Precision.IsPrecise((int)noteLineLayer)))
             {
                 return;
             }
 
             var x = Precision.LaneX(Precision.Lane(noteLineIndex), noteLinesCount, StaticBeatmapObjectSpawnMovementData.kNoteLinesDistance);
-            __result = new Vector2(x, StaticBeatmapObjectSpawnMovementData.LineYPosForLineLayer(noteLineLayer));
+            __result = new Vector2(x, Precision.LayerY(Precision.Layer((int)noteLineLayer)));
         }
     }
 }
