@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Reflection.Emit;
 using HarmonyLib;
-using SongCore.Utilities;
 
 namespace MappingExtensions.HarmonyPatches
 {
@@ -85,21 +84,7 @@ namespace MappingExtensions.HarmonyPatches
                     new CodeMatch(i => i.opcode == OpCodes.Callvirt && ((MethodBase)i.operand).Name == $"get_{nameof(ObstacleController.width)}"),
                     new CodeMatch(OpCodes.Conv_R4),
                     new CodeMatch())
-                .ThrowIfInvalid()
-                .Insert(Transpilers.EmitDelegate<Func<float, float>>(obstacleWidth =>
-                {
-                    if (!Plugin.active || obstacleWidth is < 1000 and > -1000)
-                    {
-                        return obstacleWidth;
-                    }
-
-                    if (obstacleWidth <= -1000)
-                    {
-                        obstacleWidth += 2000;
-                    }
-
-                    return (obstacleWidth - 1000) / 1000;
-                }))
+                .Insert(Transpilers.EmitDelegate<Func<float, float>>(obstacleWidth => Plugin.active ? Precision.Lane((int)obstacleWidth) : obstacleWidth))
                 .InstructionEnumeration();
         }
     }
@@ -130,7 +115,7 @@ namespace MappingExtensions.HarmonyPatches
                     break;
             }
 
-            obstacleHeight *= StaticBeatmapObjectSpawnMovementData.layerHeight;
+            obstacleHeight *= Precision.LayerDistance;
 
             obstacleSpawnData = new ObstacleSpawnData(obstacleSpawnData.moveOffset, obstacleSpawnData.obstacleWidth, obstacleHeight);
         }

@@ -4,7 +4,6 @@ using System.Linq;
 using System.Reflection.Emit;
 using HarmonyLib;
 using SongCore.UI;
-using SongCore.Utilities;
 using UnityEngine;
 
 namespace MappingExtensions.HarmonyPatches
@@ -78,7 +77,6 @@ namespace MappingExtensions.HarmonyPatches
                 .MatchEndForward(
                     new CodeMatch(OpCodes.Bne_Un),
                     new CodeMatch(OpCodes.Ldarg_0))
-                .ThrowIfInvalid()
                 .CreateLabel(out var destination)
                 .MatchStartBackwards(new CodeMatch(OpCodes.Bne_Un))
                 .InsertAndAdvance(

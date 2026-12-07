@@ -2,13 +2,13 @@
   "$schema": "https://raw.githubusercontent.com/nike4613/ModSaber-MetadataFileSchema/master/Schema.json",
   "author": "Kyle1413",
   "description": "This adds a host of new things you can do with your maps as a mapper, and allows you to play said maps as a player. View More Info for details.",
-  "gameVersion": "1.40.0",
+  "gameVersion": "1.44.1",
   "id": "MappingExtensions",
   "name": "MappingExtensions",
-  "version": "1.7.6",
+  "version": "1.8.0",
   "dependsOn": {
-    "BSIPA": "^4.3.0",
-    "SongCore": "^3.15.1",
+    "BSIPA": "^4.3.7",
+    "SongCore": "^3.16.0",
     "BS Utils": "^1.12.3"
   },
   "links": {

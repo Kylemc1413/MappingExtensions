@@ -8,23 +8,13 @@ namespace MappingExtensions.HarmonyPatches
     {
         private static void Postfix(BeatmapObjectSpawnMovementData __instance, ref Vector3 __result, int noteLineIndex, NoteLineLayer noteLineLayer)
         {
-            if (!Plugin.active)
+            if (!Plugin.active || !Precision.IsPrecise(noteLineIndex))
             {
                 return;
             }
 
-            if (noteLineIndex is >= 1000 or <= -1000)
-            {
-                if (noteLineIndex <= -1000)
-                {
-                    noteLineIndex += 2000;
-                }
-
-                // TODO: Find a better name for this variable.
-                var num = -(__instance._noteLinesCount - 1f) * 0.5f;
-                num += noteLineIndex * StaticBeatmapObjectSpawnMovementData.kNoteLinesDistance / 1000;
-                __result = __instance._rightVec * num + new Vector3(0f, StaticBeatmapObjectSpawnMovementData.LineYPosForLineLayer(noteLineLayer), 0f);
-            }
+            var x = Precision.LaneX(Precision.Lane(noteLineIndex), __instance.noteLinesCount, __instance.noteLinesDistance);
+            __result = __instance._rightVec * x + new Vector3(0f, StaticBeatmapObjectSpawnMovementData.LineYPosForLineLayer(noteLineLayer), 0f);
         }
     }
 
@@ -33,69 +23,48 @@ namespace MappingExtensions.HarmonyPatches
     {
         private static void Postfix(BeatmapObjectSpawnMovementData __instance, ref Vector3 __result, int noteLineIndex, NoteLineLayer noteLineLayer)
         {
-            if (!Plugin.active)
+            if (!Plugin.active || !Precision.IsPrecise(noteLineIndex))
             {
                 return;
             }
 
-            if (noteLineIndex is >= 1000 or <= -1000)
-            {
-                if (noteLineIndex <= -1000)
-                {
-                    noteLineIndex += 2000;
-                }
-
-                // TODO: Find a better name for this variable.
-                var num = -(__instance._noteLinesCount - 1f) * 0.5f;
-                num += noteLineIndex * StaticBeatmapObjectSpawnMovementData.kNoteLinesDistance / 1000;
-                __result = __instance._rightVec * num + new Vector3(0f, StaticBeatmapObjectSpawnMovementData.LineYPosForLineLayer(noteLineLayer) + StaticBeatmapObjectSpawnMovementData.kObstacleVerticalOffset, 0f);
-            }
+            var x = Precision.LaneX(Precision.Lane(noteLineIndex), __instance.noteLinesCount, __instance.noteLinesDistance);
+            var y = StaticBeatmapObjectSpawnMovementData.LineYPosForLineLayer(noteLineLayer) + StaticBeatmapObjectSpawnMovementData.kObstacleVerticalOffset;
+            __result = __instance._rightVec * x + new Vector3(0f, y, 0f);
         }
     }
 
-    [HarmonyPatch(typeof(BeatmapObjectSpawnMovementData), nameof(BeatmapObjectSpawnMovementData.HighestJumpPosYForLineLayer))]
-    internal static class BeatmapObjectSpawnMovementDataHighestJumpPosYForLineLayerPatch
+    // The game's HighestJumpPosYForLineLayer adds the jump offset to this.
+    [HarmonyPatch(typeof(BeatmapObjectSpawnMovementData), nameof(BeatmapObjectSpawnMovementData.HighestJumpPosYForLineLayerWithoutJumpOffset))]
+    internal static class BeatmapObjectSpawnMovementDataHighestJumpPosYForLineLayerWithoutJumpOffsetPatch
     {
         private static void Postfix(BeatmapObjectSpawnMovementData __instance, ref float __result, NoteLineLayer lineLayer)
         {
-            if (!Plugin.active)
+            var layer = (int)lineLayer;
+            if (!Plugin.active || layer is >= 0 and <= 2)
             {
                 return;
             }
 
-            var delta = __instance._topLinesHighestJumpPosY - __instance._upperLinesHighestJumpPosY;
-            var layer = (int)lineLayer;
-            if (layer is >= 1000 or <= -1000)
-            {
-                __result = __instance._upperLinesHighestJumpPosY - delta - delta + __instance._jumpOffsetYProvider.jumpOffsetY + layer * delta / 1000;
-            }
-            else if (layer is > 2 or < 0)
-            {
-                __result = __instance._upperLinesHighestJumpPosY - delta + __instance._jumpOffsetYProvider.jumpOffsetY + layer * delta;
-            }
+            // Other layers continue from the upper and top jump heights, so precise layer 1000 jumps higher than layer 0.
+            var distance = __instance._topLinesHighestJumpPosY - __instance._upperLinesHighestJumpPosY;
+            __result = __instance._upperLinesHighestJumpPosY + (Precision.Layer(layer) - 1f) * distance;
         }
     }
 
+    // The game places whole layers itself.
     [HarmonyPatch(typeof(StaticBeatmapObjectSpawnMovementData), nameof(StaticBeatmapObjectSpawnMovementData.LineYPosForLineLayer))]
     internal static class StaticBeatmapObjectSpawnMovementDataLineYPosForLineLayerPatch
     {
         private static void Postfix(ref float __result, NoteLineLayer lineLayer)
         {
-            if (!Plugin.active)
+            var layer = (int)lineLayer;
+            if (!Plugin.active || !Precision.IsPrecise(layer))
             {
                 return;
             }
 
-            const float delta = StaticBeatmapObjectSpawnMovementData.kTopLinesYPos - StaticBeatmapObjectSpawnMovementData.kUpperLinesYPos;
-            var layer = (int)lineLayer;
-            if (layer is >= 1000 or <= -1000)
-            {
-                __result = StaticBeatmapObjectSpawnMovementData.kUpperLinesYPos - delta - delta + layer * delta / 1000;
-            }
-            else if (layer is > 2 or < 0)
-            {
-                __result = StaticBeatmapObjectSpawnMovementData.kUpperLinesYPos - delta + layer * delta;
-            }
+            __result = Precision.LayerY(Precision.Layer(layer));
         }
     }
 
@@ -104,24 +73,13 @@ namespace MappingExtensions.HarmonyPatches
     {
         private static void Postfix(ref Vector2 __result, int noteLineIndex, int noteLinesCount, NoteLineLayer noteLineLayer)
         {
-            if (!Plugin.active)
+            if (!Plugin.active || !Precision.IsPrecise(noteLineIndex))
             {
                 return;
             }
 
-            if (noteLineIndex is >= 1000 or <= -1000)
-            {
-                if (noteLineIndex <= -1000)
-                {
-                    noteLineIndex += 2000;
-                }
-
-                // TODO: Find a better name for this variable.
-                var num = -(noteLinesCount - 1f) * 0.5f;
-                var x = num + noteLineIndex * StaticBeatmapObjectSpawnMovementData.kNoteLinesDistance / 1000;
-                var y = StaticBeatmapObjectSpawnMovementData.LineYPosForLineLayer(noteLineLayer);
-                __result = new Vector2(x, y);
-            }
+            var x = Precision.LaneX(Precision.Lane(noteLineIndex), noteLinesCount, StaticBeatmapObjectSpawnMovementData.kNoteLinesDistance);
+            __result = new Vector2(x, StaticBeatmapObjectSpawnMovementData.LineYPosForLineLayer(noteLineLayer));
         }
     }
 }

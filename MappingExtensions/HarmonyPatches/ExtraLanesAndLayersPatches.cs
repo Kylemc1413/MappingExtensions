@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection.Emit;
 using HarmonyLib;
-using SongCore.Utilities;
 
 namespace MappingExtensions.HarmonyPatches
 {
@@ -15,6 +14,19 @@ namespace MappingExtensions.HarmonyPatches
             if (lineLayer > 2)
             {
                 __result = (NoteLineLayer)lineLayer;
+            }
+        }
+    }
+
+    // v4 walls; like v3 walls, they don't support negative layers.
+    [HarmonyPatch(typeof(BeatmapTypeConverters), nameof(BeatmapTypeConverters.ConvertObstacleLineLayer))]
+    internal static class BeatmapTypeConvertersConvertObstacleLineLayerPatch
+    {
+        private static void Postfix(ref NoteLineLayer __result, int layer)
+        {
+            if (layer > (int)NoteLineLayer.Layer4)
+            {
+                __result = (NoteLineLayer)layer;
             }
         }
     }
@@ -54,7 +66,6 @@ namespace MappingExtensions.HarmonyPatches
                     new CodeMatch(OpCodes.Ldloc_S),
                     new CodeMatch(OpCodes.Callvirt),
                     new CodeMatch(OpCodes.Ldelem_Ref))
-                .ThrowIfInvalid()
                 .Insert(
                     new CodeInstruction(OpCodes.Ldc_I4_0),
                     new CodeInstruction(OpCodes.Ldc_I4_3),
@@ -154,7 +165,6 @@ namespace MappingExtensions.HarmonyPatches
                     new CodeMatch(OpCodes.Ldelem),
                     new CodeMatch(OpCodes.Ldc_R4),
                     new CodeMatch(OpCodes.Call))
-                .ThrowIfInvalid()
                 .Insert(new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(Math), nameof(Math.Abs), new[] { typeof(int) })))
                 .InstructionEnumeration();
         }
