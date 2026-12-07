@@ -101,25 +101,25 @@ namespace MappingExtensions.HarmonyPatches
                 return;
             }
 
-            var obstacleHeight = obstacleSpawnData.obstacleHeight;
-
+            float layers;
             var height = (float)obstacleData.height;
             switch (height)
             {
                 case <= -1000:
-                    obstacleHeight = (height + 2000) / 1000;
+                    layers = (height + 2000) / 1000;
                     break;
                 case >= 1000:
-                    obstacleHeight = (height - 1000) / 1000;
+                    layers = (height - 1000) / 1000;
                     break;
                 case > 2:
-                    obstacleHeight = height;
+                    layers = height;
                     break;
+                default:
+                    // The game has already set this height, in meters.
+                    return;
             }
 
-            obstacleHeight *= Precision.LayerDistance;
-
-            obstacleSpawnData = new ObstacleSpawnData(obstacleSpawnData.moveOffset, obstacleSpawnData.obstacleWidth, obstacleHeight);
+            obstacleSpawnData = new ObstacleSpawnData(obstacleSpawnData.moveOffset, obstacleSpawnData.obstacleWidth, layers * Precision.LayerDistance);
         }
     }
 }
