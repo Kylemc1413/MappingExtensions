@@ -8,24 +8,6 @@ using UnityEngine;
 
 namespace MappingExtensions.HarmonyPatches
 {
-    [HarmonyPatch(typeof(SliderMeshController), nameof(SliderMeshController.CutDirectionToControlPointPosition))]
-    internal static class SliderMeshControllerCutDirectionToControlPointPositionPatch
-    {
-        private static void Postfix(ref Vector3 __result, NoteCutDirection noteCutDirection)
-        {
-            if (!Plugin.active)
-            {
-                return;
-            }
-
-            var direction = (int)noteCutDirection;
-            if (direction is >= 1000 and <= 1360 or >= 2000 and <= 2360)
-            {
-                __result = noteCutDirection.Rotation() * Vector3.down;
-            }
-        }
-    }
-
     [HarmonyPatch(typeof(NoteCutDirectionExtensions), nameof(NoteCutDirectionExtensions.Direction))]
     internal static class NoteCutDirectionExtensionsDirectionPatch
     {
